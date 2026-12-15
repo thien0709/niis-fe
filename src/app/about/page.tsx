@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Database, Layout, Terminal, Wrench } from "lucide-react";
+import {
+  ArrowRight,
+  Code2,
+  Database,
+  Layers,
+  Terminal,
+  Wrench,
+} from "lucide-react";
 
 import { Header } from "@/components/shared/Header";
 import { T } from "@/components/shared/T";
@@ -7,7 +14,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata = {
   title: "About Me | niis",
-  description: "Computer Science Student, System Admin & Keyboard Builder.",
+  description: "Full-Stack Developer, Linux Enthusiast & Custom Keyboard Builder.",
 };
 
 export default function AboutPage() {
@@ -43,24 +50,71 @@ export default function AboutPage() {
           </h2>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {/* Languages */}
+            <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-muted-foreground">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-amber-400">
+                <Code2 size={20} />
+              </div>
+              <h3 className="mb-2 text-xl font-bold text-foreground">
+                <T k="about.languagesTitle" />
+              </h3>
+              <p className="mb-4 text-sm text-muted-foreground">
+                <T k="about.languagesDesc" />
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {["Java", "Kotlin","TypeScript", "Rust", "JavaScript","C++"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded border border-border bg-muted px-2 py-1 text-xs text-muted-foreground"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Frameworks */}
+            <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-muted-foreground">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-purple-400">
+                <Layers size={20} />
+              </div>
+              <h3 className="mb-2 text-xl font-bold text-foreground">
+                <T k="about.frameworksTitle" />
+              </h3>
+              <p className="mb-4 text-sm text-muted-foreground">
+                <T k="about.frameworksDesc" />
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "Spring Boot",
+                  "Axum",
+                  "Jetpack Compose",
+                  "React",
+                  "Next.js",
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded border border-border bg-muted px-2 py-1 text-xs text-muted-foreground"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Databases */}
             <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-muted-foreground">
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-blue-400">
                 <Database size={20} />
               </div>
               <h3 className="mb-2 text-xl font-bold text-foreground">
-                <T k="about.backendTitle" />
+                <T k="about.databasesTitle" />
               </h3>
               <p className="mb-4 text-sm text-muted-foreground">
-                <T k="about.backendDesc" />
+                <T k="about.databasesDesc" />
               </p>
               <div className="flex flex-wrap gap-2">
-                {[
-                  "Rust (Axum)",
-                  "Java Spring Boot",
-                  "PostgreSQL",
-                  "Docker",
-                  "Kafka",
-                ].map((tag) => (
+                {["MySQL", "PostgreSQL", "Firebase", "Supabase"].map((tag) => (
                   <span
                     key={tag}
                     className="rounded border border-border bg-muted px-2 py-1 text-xs text-muted-foreground"
@@ -71,51 +125,27 @@ export default function AboutPage() {
               </div>
             </div>
 
+            {/* Tools & Architecture */}
             <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-muted-foreground">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-purple-400">
-                <Layout size={20} />
-              </div>
-              <h3 className="mb-2 text-xl font-bold text-foreground">
-                <T k="about.frontendTitle" />
-              </h3>
-              <p className="mb-4 text-sm text-muted-foreground">
-                <T k="about.frontendDesc" />
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  "Next.js",
-                  "React",
-                  "Tailwind CSS",
-                  "Kotlin (Jetpack Compose)",
-                  "Shadcn UI",
-                ].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-border bg-muted px-2 py-1 text-xs text-muted-foreground"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-muted-foreground">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-yellow-400">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-emerald-400">
                 <Wrench size={20} />
               </div>
               <h3 className="mb-2 text-xl font-bold text-foreground">
-                <T k="about.hardwareTitle" />
+                <T k="about.toolsTitle" />
               </h3>
               <p className="mb-4 text-sm text-muted-foreground">
-                <T k="about.hardwareDesc" />
+                <T k="about.toolsDesc" />
               </p>
               <div className="flex flex-wrap gap-2">
                 {[
-                  "Neovim (LazyVim)",
+                  "MVC",
+                  "MVVM",
+                  "Git",
+                  "GitHub",
+                  "GitLab",
+                  "Postman",
+                  "Neovim",
                   "Arch Linux",
-                  "ZMK Firmware",
-                  "Soldering",
-                  "Blender 3D",
                 ].map((tag) => (
                   <span
                     key={tag}
