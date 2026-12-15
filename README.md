@@ -8,6 +8,7 @@
 [![React](https://img.shields.io/badge/React-19.2-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-New%20York-000000?style=flat-square&logo=shadcnui&logoColor=white)](https://ui.shadcn.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 </div>
@@ -113,7 +114,7 @@ niis-fe/
 │   │   ├── loading.tsx              # Root Suspense fallback (integrated with LoadingProvider)
 │   │   ├── globals.css              # Tailwind v4 theme tokens & Chim Lạc keyframes
 │   │   ├── page.tsx                 # Home page
-│   │   ├── sitemap.ts               # Dynamic XML sitemap
+│   │   ├── sitemap.ts               # XML sitemap (/, /about, /blog)
 │   │   ├── favicon.ico / icon.png / apple-icon.png
 │   │   ├── api/
 │   │   │   ├── [...path]/route.ts   # BFF proxy to niis-be
@@ -141,6 +142,7 @@ niis-fe/
 │   │   └── image-utils.ts           # Client-side canvas WebP/JPEG compression
 │   └── types/                       # Shared TypeScript interfaces matching niis-be contracts
 ├── .env.example                     # Environment variable template
+├── components.json                  # shadcn/ui configuration (new-york style)
 ├── next.config.ts
 ├── package.json
 └── tsconfig.json
@@ -156,7 +158,7 @@ niis-fe/
 | **UI Library** | React | `19.2.3` | Component architecture & transitions |
 | **Language** | TypeScript | `5` | End-to-end static type safety |
 | **Styling** | Tailwind CSS + `tw-animate-css` | `v4` | Utility-first styling & custom animations |
-| **UI Primitives** | Radix UI + `lucide-react` | `1.4.3` / `0.563.0` | Accessible dialogs, dropdowns, avatars, icons |
+| **UI Components** | shadcn/ui (Radix UI) + `lucide-react` | `1.4.3` / `0.563.0` | Accessible dialogs, dropdowns, avatars, icons |
 | **Markdown** | `react-markdown` + `remark-gfm` + `react-syntax-highlighter` | `10.1` / `4.0` / `16.1` | Rich technical article rendering & syntax highlighting |
 | **HTTP Client** | `axios` | `1.13.6` | Client-side API requests through `/api` BFF proxy |
 | **Theming** | `next-themes` | `0.4.6` | Light/Dark/System theme persistence |
@@ -203,7 +205,7 @@ See [`.env.example`](.env.example) for the template.
 
 | Variable | Required | Default | Scope | Description |
 | :--- | :---: | :--- | :--- | :--- |
-| `NEXT_PUBLIC_BACKEND_URL` | **Yes** | — | Server & Client | Base URL of `niis-be` including `/api/v1` (e.g., `http://localhost:8080/api/v1`) |
+| `NEXT_PUBLIC_BACKEND_URL` | **Yes** | — | Server (SSR, Server Actions, BFF Proxy) | Base URL of `niis-be` including `/api/v1` (e.g., `http://localhost:8080/api/v1`) |
 | `SUPABASE_URL` | Optional* | — | Server-only | Supabase project URL (`https://<project-ref>.supabase.co`) |
 | `SUPABASE_SECRET_KEY` | Optional* | — | Server-only | Supabase secret / service-role key (also falls back to `SUPABASE_SERVICE_ROLE_KEY`) |
 | `SUPABASE_COMMENT_BUCKET` | No | `comment-images` | Server-only | Public Supabase Storage bucket name for comment images & user avatars |
