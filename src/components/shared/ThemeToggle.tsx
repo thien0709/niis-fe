@@ -74,7 +74,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       }
       title={isEn ? "Toggle theme" : "Chuyển đổi giao diện"}
       className={cn(
-        "relative rounded-full text-muted-foreground transition-all duration-200 hover:bg-accent hover:text-foreground active:scale-90",
+        "relative shrink-0 rounded-full text-muted-foreground transition-all duration-200 hover:bg-accent hover:text-foreground active:scale-90",
         className
       )}
     >
