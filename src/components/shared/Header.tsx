@@ -75,18 +75,18 @@ export function Header() {
 
   return (
     <header className="fixed top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto flex h-14 items-center justify-between px-4">
+      <div className="container mx-auto flex h-14 items-center justify-between gap-2 px-4">
         <Link
           href="/"
           onClick={() => setMobileMenuOpen(false)}
-          className="text-xl font-bold tracking-tighter text-foreground"
+          className="shrink-0 whitespace-nowrap text-lg font-bold tracking-tighter text-foreground sm:text-xl"
         >
           niis<span className="text-muted-foreground">.is-a.dev</span>
         </Link>
 
-        <nav className="flex items-center gap-1.5 sm:gap-3">
+        <nav className="flex shrink-0 items-center gap-1.5 md:gap-3">
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-1 sm:flex">
+          <div className="hidden items-center gap-1 md:flex">
             {NAV_LINKS.filter((item) => !item.mobileOnly).map((item) => {
               const active = isActive(item.href);
               return (
@@ -109,18 +109,18 @@ export function Header() {
           </div>
 
           <div
-            className="hidden h-4 w-px bg-border/70 sm:block"
+            className="hidden h-4 w-px shrink-0 bg-border/70 md:block"
             aria-hidden="true"
           />
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <LanguageSwitcher />
             <ThemeToggle />
 
             <Button
               variant="ghost"
               size="icon-sm"
-              className="hidden rounded-full text-muted-foreground hover:text-foreground sm:inline-flex"
+              className="hidden shrink-0 rounded-full text-muted-foreground hover:text-foreground md:inline-flex"
               asChild
             >
               <Link
@@ -157,7 +157,7 @@ export function Header() {
                       {getUserInitials(user.display_name, user.username)}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="hidden max-w-28 truncate text-xs font-medium sm:inline">
+                  <span className="hidden max-w-28 truncate text-xs font-medium lg:inline">
                     {user.display_name || user.username}
                   </span>
                 </Button>
@@ -238,7 +238,7 @@ export function Header() {
               </Button>
               <Button
                 size="sm"
-                className="hidden rounded-full px-4 shadow-xs hover:shadow-sm sm:inline-flex"
+                className="hidden rounded-full px-4 shadow-xs hover:shadow-sm md:inline-flex"
                 asChild
               >
                 <Link href="/auth/register">{t.nav.register}</Link>
@@ -254,7 +254,7 @@ export function Header() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="rounded-full text-muted-foreground hover:text-foreground sm:hidden"
+            className="shrink-0 rounded-full text-muted-foreground hover:text-foreground md:hidden"
           >
             {mobileMenuOpen ? (
               <X className="size-4" />
@@ -267,7 +267,7 @@ export function Header() {
 
       {/* Mobile Dropdown Navigation Panel */}
       {mobileMenuOpen && (
-        <div className="border-t border-border/70 bg-background/95 px-4 py-3 shadow-lg backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150 sm:hidden">
+        <div className="border-t border-border/70 bg-background/95 px-4 py-3 shadow-lg backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150 md:hidden">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map(({ href, key, icon: Icon }) => {
               const active = isActive(href);
