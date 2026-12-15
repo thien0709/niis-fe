@@ -151,6 +151,12 @@ body {
     appearance: none;
     display: none;
   }
+
+  /* Hide native Edge/IE password reveal & clear buttons to avoid duplicate eye icon */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
 }
 
 ::view-transition-old(root),
