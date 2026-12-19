@@ -1,3 +1,10 @@
+export interface Topic {
+  id: string;
+  name: string;
+  slug: string;
+  post_count: number;
+}
+
 export interface PostSummary {
   id: string;
   author_id: string;
@@ -15,6 +22,7 @@ export interface PostSummary {
   author_username?: string;
   is_liked?: boolean;
   is_saved?: boolean;
+  topics?: string[];
 }
 
 export interface Post extends PostSummary {
@@ -38,6 +46,7 @@ export interface CreatePostPayload {
   content_markdown: string;
   cover_image_url?: string | null;
   category_id?: string | null;
+  topics?: string[];
 }
 
 export interface UpdatePostPayload {
@@ -46,4 +55,5 @@ export interface UpdatePostPayload {
   category_id?: string | null;
   cover_image_url?: string | null;
   published?: boolean;
+  topics?: string[];
 }
