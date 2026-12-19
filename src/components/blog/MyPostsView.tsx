@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import clientApi from "@/lib/clientApi";
+import { TopicInput } from "@/components/blog/TopicInput";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { usePageLoader } from "@/components/providers/LoadingProvider";
 import { Badge } from "@/components/ui/badge";
@@ -117,6 +118,7 @@ export function MyPostsView() {
   const [editTitle, setEditTitle] = useState("");
   const [editCoverUrl, setEditCoverUrl] = useState("");
   const [editCategoryId, setEditCategoryId] = useState<string>("");
+  const [editTopics, setEditTopics] = useState<string[]>([]);
   const [editPublished, setEditPublished] = useState(false);
   const [editContent, setEditContent] = useState("");
   const [canEditContent, setCanEditContent] = useState(false);
@@ -271,6 +273,7 @@ export function MyPostsView() {
     setEditTitle(post.title);
     setEditCoverUrl(post.cover_image_url || "");
     setEditCategoryId(post.category_id || "");
+    setEditTopics(post.topics ?? []);
     setEditPublished(Boolean(post.published));
     setEditContent("");
     setCanEditContent(false);
@@ -312,6 +315,7 @@ export function MyPostsView() {
       cover_image_url: editCoverUrl.trim() || undefined,
       category_id: editCategoryId || undefined,
       published: editPublished,
+      topics: editTopics,
     };
 
     if (canEditContent && editContent.trim()) {
@@ -347,6 +351,7 @@ export function MyPostsView() {
                   cover_image_url: res.data.cover_image_url,
                   published: res.data.published,
                   updated_at: res.data.updated_at,
+                  topics: res.data.topics ?? [],
                 }
               : item
           ),
@@ -869,6 +874,17 @@ export function MyPostsView() {
                     </option>
                   ))}
                 </select>
+              </Field>
+
+              <Field>
+                <FieldLabel>
+                  {isEn ? "Topics (up to 5)" : "Chủ đề (tối đa 5)"}
+                </FieldLabel>
+                <TopicInput
+                  value={editTopics}
+                  onChange={setEditTopics}
+                  compact
+                />
               </Field>
 
               <Field>

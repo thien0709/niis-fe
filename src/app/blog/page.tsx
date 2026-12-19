@@ -14,8 +14,16 @@ export const metadata: Metadata = {
     "Chia sẻ kiến thức lập trình, hướng dẫn kỹ thuật và ghi chép cá nhân.",
 };
 
-export default async function BlogPage() {
-  const user = await getCurrentUser();
+interface BlogPageProps {
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    topic?: string;
+  }>;
+}
+
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
@@ -55,7 +63,11 @@ export default async function BlogPage() {
           )}
         </section>
 
-        <PostListView />
+        <PostListView
+          initialQuery={params.q ?? ""}
+          initialCategory={params.category ?? null}
+          initialTopic={params.topic ?? null}
+        />
       </main>
     </div>
   );

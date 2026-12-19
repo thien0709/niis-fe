@@ -99,6 +99,7 @@ function PostStats({ post }: { post: PostSummary }) {
 export function PostCard({ post, layout, categoryName }: PostCardProps) {
   const { locale, t } = useLanguage();
   const formattedDate = formatPostDate(post.created_at, locale);
+  const topics = post.topics ?? [];
 
   if (layout === "list") {
     return (
@@ -137,6 +138,19 @@ export function PostCard({ post, layout, categoryName }: PostCardProps) {
                 <h3 className="line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
                   {post.title}
                 </h3>
+
+                {topics.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {topics.slice(0, 4).map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground"
+                      >
+                        #{topic}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3">
@@ -205,6 +219,24 @@ export function PostCard({ post, layout, categoryName }: PostCardProps) {
             >
               {post.title}
             </h3>
+
+            {topics.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                {topics.slice(0, 3).map((topic) => (
+                  <span
+                    key={topic}
+                    className="rounded-full border border-border/60 bg-muted/45 px-2 py-0 text-[10px] text-muted-foreground"
+                  >
+                    #{topic}
+                  </span>
+                ))}
+                {topics.length > 3 && (
+                  <span className="text-[10px] text-muted-foreground">
+                    +{topics.length - 3}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3">

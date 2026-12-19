@@ -114,7 +114,10 @@ export default async function HomePage() {
           {categories.length > 0 && (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
               {categories.slice(0, 8).map((cat) => (
-                <Link key={cat.id} href="/blog">
+                <Link
+                  key={cat.id}
+                  href={`/blog?category=${encodeURIComponent(cat.slug)}`}
+                >
                   <Badge
                     variant="secondary"
                     className="rounded-full border border-border/60 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground"

@@ -11,7 +11,9 @@ import {
   AlertCircle,
   FileText,
   GalleryHorizontalEnd,
+  Hash,
   LayoutGrid,
+  Loader2,
   RefreshCw,
   Rows3,
   Search,
@@ -47,6 +49,7 @@ import type {
   Category,
   PaginatedResponse,
   PostSummary,
+  Topic,
 } from "@/types";
 
 const LAYOUT_STORAGE_KEY = "niis_blog_layout";
@@ -124,7 +127,17 @@ function buildPageRange(current: number, total: number): Array<number | "ellipsi
   return pages;
 }
 
-export function PostListView() {
+interface PostListViewProps {
+  initialQuery?: string;
+  initialCategory?: string | null;
+  initialTopic?: string | null;
+}
+
+export function PostListView({
+  initialQuery = "",
+  initialCategory = null,
+  initialTopic = null,
+}: PostListViewProps) {
   const { locale, t } = useLanguage();
   const isEn = locale === "en";
   const layout = useSyncExternalStore(
@@ -134,11 +147,16 @@ export function PostListView() {
   );
 
   const [categories, setCategories] = useState<Category[]>([]);
-  const [isLoadingCats, setIsLoadingCats] = useState(true);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
-    null
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [isLoadingMeta, setIsLoadingMeta] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(
+    initialCategory
   );
-  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTopic, setSelectedTopic] = useState<string | null>(
+    initialTopic
+  );
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [page, setPage] = useState(1);
 
   const [postsData, setPostsData] =
@@ -146,29 +164,47 @@ export function PostListView() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Only show full-screen Chim Lac overlay on initial page load (never interrupt typing in search)
   usePageLoader(
     "blog-posts",
-    isLoading || isLoadingCats,
+    (isLoading && postsData === null) || isLoadingMeta,
     isEn ? "Loading posts..." : "Đang tải bài viết..."
   );
 
+  // Debounce search query for smooth server-side search
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+      setPage(1);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
   useEffect(() => {
     let active = true;
-    async function loadCategories() {
+    async function loadMeta() {
       try {
-        const res = (await clientApi.get(
-          "/categories"
-        )) as unknown as ApiResponse<Category[]>;
-        if (active && res.success) {
-          setCategories(res.data);
+        const [catsRes, topicsRes] = await Promise.all([
+          clientApi.get("/categories") as unknown as Promise<
+            ApiResponse<Category[]>
+          >,
+          clientApi.get("/topics", {
+            params: { limit: 16 },
+          }) as unknown as Promise<ApiResponse<Topic[]>>,
+        ]);
+        if (active && catsRes.success) {
+          setCategories(catsRes.data);
+        }
+        if (active && topicsRes.success) {
+          setTopics(topicsRes.data);
         }
       } catch {
-        // Categories are optional for displaying posts
+        // Categories and topics are optional for displaying posts
       } finally {
-        if (active) setIsLoadingCats(false);
+        if (active) setIsLoadingMeta(false);
       }
     }
-    loadCategories();
+    loadMeta();
     return () => {
       active = false;
     };
@@ -179,12 +215,14 @@ export function PostListView() {
     setError(null);
 
     try {
-      const endpoint = selectedCategoryId
-        ? `/categories/${selectedCategoryId}/posts`
-        : "/posts";
-
-      const res = (await clientApi.get(endpoint, {
-        params: { page, limit: PAGE_LIMIT },
+      const res = (await clientApi.get("/posts", {
+        params: {
+          page,
+          limit: PAGE_LIMIT,
+          q: debouncedQuery || undefined,
+          category: selectedCategory || undefined,
+          topic: selectedTopic || undefined,
+        },
       })) as unknown as ApiResponse<PaginatedResponse<PostSummary>>;
 
       if (!res.success) {
@@ -209,7 +247,7 @@ export function PostListView() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedCategoryId, page, isEn]);
+  }, [debouncedQuery, selectedCategory, selectedTopic, page, isEn]);
 
   useEffect(() => {
     fetchPosts();
@@ -223,21 +261,33 @@ export function PostListView() {
     return map;
   }, [categories]);
 
-  const filteredPosts = useMemo(() => {
-    const items = postsData?.items ?? [];
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return items;
-    return items.filter(
-      (post) =>
-        post.title.toLowerCase().includes(query) ||
-        post.author_name.toLowerCase().includes(query)
-    );
-  }, [postsData, searchQuery]);
+  const filteredPosts = postsData?.items ?? [];
 
-  const handleSelectCategory = (categoryId: string | null) => {
-    setSelectedCategoryId(categoryId);
+  const handleSelectCategory = (categoryKey: string | null) => {
+    setSelectedCategory(categoryKey);
     setPage(1);
   };
+
+  const handleSelectTopic = (topicKey: string | null) => {
+    setSelectedTopic((prev) =>
+      prev && topicKey && prev.toLowerCase() === topicKey.toLowerCase()
+        ? null
+        : topicKey
+    );
+    setPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setDebouncedQuery("");
+    setSelectedCategory(null);
+    setSelectedTopic(null);
+    setPage(1);
+  };
+
+  const hasActiveFilters = Boolean(
+    debouncedQuery || selectedCategory || selectedTopic
+  );
 
   const handlePageChange = (nextPage: number) => {
     if (!postsData) return;
@@ -252,16 +302,24 @@ export function PostListView() {
   const totalPosts = postsData?.total ?? 0;
 
   return (
-    <div className="space-y-8">
-      {/* Toolbar: Search + Layout Switcher */}
+    <div className="space-y-6">
+      {/* Toolbar: Unified Search (Title / Author / Category / Topic) + Layout Switcher */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative w-full sm:max-w-sm">
+          {isLoading && postsData !== null ? (
+            <Loader2 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          ) : (
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          )}
           <Input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.blog.searchPlaceholder}
+            placeholder={
+              isEn
+                ? "Search by title, category, or #topic..."
+                : "Tìm theo tiêu đề, danh mục hoặc #chủ đề..."
+            }
             className="h-9 rounded-full bg-muted/40 pl-9 pr-8 text-sm"
             aria-label={t.blog.searchPlaceholder}
           />
@@ -280,7 +338,7 @@ export function PostListView() {
         </div>
 
         <div className="flex items-center justify-between gap-3 sm:justify-end">
-          {!isLoading && postsData && (
+          {postsData && (
             <span className="text-xs text-muted-foreground">
               {filteredPosts.length} / {totalPosts} {t.blog.postsCount}
             </span>
@@ -320,12 +378,12 @@ export function PostListView() {
         </div>
       </div>
 
-      {/* Category Filter Pills */}
+      {/* Category Filter Pills (Fixed Categories) */}
       {categories.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <Button
             type="button"
-            variant={selectedCategoryId === null ? "default" : "outline"}
+            variant={selectedCategory === null ? "default" : "outline"}
             size="sm"
             onClick={() => handleSelectCategory(null)}
             className="h-7 shrink-0 rounded-full px-3 text-xs"
@@ -333,7 +391,8 @@ export function PostListView() {
             {t.blog.allCategories}
           </Button>
           {categories.map((cat) => {
-            const active = selectedCategoryId === cat.id;
+            const active =
+              selectedCategory === cat.id || selectedCategory === cat.slug;
             return (
               <Button
                 key={cat.id}
@@ -350,8 +409,74 @@ export function PostListView() {
         </div>
       )}
 
+      {/* Open Topics Filter Strip */}
+      {(topics.length > 0 || selectedTopic) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 pr-1 text-[11px] font-medium text-muted-foreground">
+            <Hash className="size-3" />
+            {isEn ? "Topics:" : "Chủ đề:"}
+          </span>
+
+          {selectedTopic &&
+            !topics.some(
+              (tp) =>
+                tp.slug.toLowerCase() === selectedTopic.toLowerCase() ||
+                tp.name.toLowerCase() === selectedTopic.toLowerCase()
+            ) && (
+              <Button
+                type="button"
+                variant="default"
+                size="xs"
+                onClick={() => handleSelectTopic(null)}
+                className="h-6 rounded-full px-2.5 text-[11px]"
+              >
+                #{selectedTopic}
+                <X className="ml-1 size-3" />
+              </Button>
+            )}
+
+          {topics.map((tp) => {
+            const active =
+              selectedTopic?.toLowerCase() === tp.slug.toLowerCase() ||
+              selectedTopic?.toLowerCase() === tp.name.toLowerCase();
+            return (
+              <Button
+                key={tp.id}
+                type="button"
+                variant={active ? "default" : "secondary"}
+                size="xs"
+                onClick={() => handleSelectTopic(tp.slug)}
+                className={cn(
+                  "h-6 rounded-full px-2.5 text-[11px] font-normal",
+                  !active &&
+                    "border border-border/60 bg-muted/40 text-muted-foreground hover:text-foreground"
+                )}
+              >
+                #{tp.name}
+                {tp.post_count > 0 && (
+                  <span className="ml-1 opacity-65">{tp.post_count}</span>
+                )}
+              </Button>
+            );
+          })}
+
+          {hasActiveFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={handleResetFilters}
+              className="h-6 rounded-full px-2 text-[11px] text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3" />
+              {t.blog.resetFilter}
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* Content Area */}
-      {isLoading ? (
+      {isLoading && postsData === null ? (
         <div className="min-h-[420px]" aria-hidden="true" />
       ) : error ? (
         <Card className="flex flex-col items-center justify-center gap-4 border-destructive/30 bg-destructive/5 p-10 text-center">
@@ -384,19 +509,16 @@ export function PostListView() {
               {t.blog.emptySearch}
             </p>
             <p className="text-xs text-muted-foreground">
-              {searchQuery || selectedCategoryId
+              {hasActiveFilters
                 ? t.blog.emptySearchHint
                 : t.blog.emptyPublished}
             </p>
           </div>
-          {(searchQuery || selectedCategoryId) && (
+          {hasActiveFilters && (
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                setSearchQuery("");
-                handleSelectCategory(null);
-              }}
+              onClick={handleResetFilters}
               className="mt-1 rounded-full"
             >
               {t.blog.resetFilter}

@@ -46,6 +46,7 @@ import {
 import clientApi from "@/lib/clientApi";
 import { compressImageToDataUrl } from "@/lib/image-utils";
 import { MarkdownRenderer } from "@/components/blog/MarkdownRenderer";
+import { TopicInput } from "@/components/blog/TopicInput";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
@@ -78,6 +79,7 @@ interface DraftData {
   content: string;
   coverImageUrl: string;
   categoryId: string | null;
+  topics?: string[];
   attachedImages?: AttachedImage[];
 }
 
@@ -330,6 +332,7 @@ export function PostEditor() {
   const [isDraggingCover, setIsDraggingCover] = useState(false);
   const [isDraggingEditor, setIsDraggingEditor] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [topics, setTopics] = useState<string[]>([]);
   const [attachedImages, setAttachedImages] = useState<AttachedImage[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState("");
@@ -388,7 +391,13 @@ export function PostEditor() {
 
   // Debounced auto-save draft when user has typed
   useEffect(() => {
-    if (!title && !content && !coverImageUrl && attachedImages.length === 0) {
+    if (
+      !title &&
+      !content &&
+      !coverImageUrl &&
+      topics.length === 0 &&
+      attachedImages.length === 0
+    ) {
       return;
     }
     const timer = window.setTimeout(() => {
@@ -397,11 +406,12 @@ export function PostEditor() {
         content,
         coverImageUrl,
         categoryId,
+        topics,
         attachedImages,
       });
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [title, content, coverImageUrl, categoryId, attachedImages]);
+  }, [title, content, coverImageUrl, categoryId, topics, attachedImages]);
 
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === categoryId) ?? null,
@@ -417,6 +427,7 @@ export function PostEditor() {
     setContent(savedDraft.content || "");
     setCoverImageUrl(savedDraft.coverImageUrl || "");
     setCategoryId(savedDraft.categoryId ?? null);
+    setTopics(savedDraft.topics ?? []);
     setAttachedImages(savedDraft.attachedImages ?? []);
     setDraftDismissed(true);
   };
@@ -620,6 +631,7 @@ export function PostEditor() {
         content_markdown: finalMarkdown,
         cover_image_url: trimmedCover || null,
         category_id: categoryId,
+        topics,
       };
 
       setSubmitAction(publishImmediately ? "publish" : "draft");
@@ -679,6 +691,7 @@ export function PostEditor() {
           setContent("");
           setCoverImageUrl("");
           setCategoryId(null);
+          setTopics([]);
           setAttachedImages([]);
           setNotice(
             isEn
@@ -728,7 +741,7 @@ export function PostEditor() {
         }
       });
     },
-    [title, content, coverImageUrl, categoryId, attachedImages, router, isEn]
+    [title, content, coverImageUrl, categoryId, topics, attachedImages, router, isEn]
   );
 
   const handleTextareaKeyDown = (
@@ -1319,9 +1332,22 @@ export function PostEditor() {
               {words} {locale === "en" ? "words" : "từ"} · ~{readMinutes}{" "}
               {locale === "en" ? "min read" : "phút đọc"}
             </p>
+            {topics.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                {topics.map((topic) => (
+                  <Badge
+                    key={topic}
+                    variant="outline"
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-normal text-muted-foreground"
+                  >
+                    #{topic}
+                  </Badge>
+                ))}
+              </div>
+            )}
           </header>
         ) : (
-          <div className="mb-4">
+          <div className="mb-4 space-y-3">
             <input
               type="text"
               value={title}
@@ -1336,6 +1362,7 @@ export function PostEditor() {
               disabled={isSubmitting}
               className="w-full border-0 bg-transparent py-2 text-3xl font-bold tracking-tight text-foreground placeholder:text-muted-foreground/40 focus:outline-none sm:text-4xl"
             />
+            <TopicInput value={topics} onChange={setTopics} />
           </div>
         )}
 

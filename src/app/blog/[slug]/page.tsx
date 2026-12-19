@@ -121,6 +121,20 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {post.title}
               </h1>
 
+              {post.topics && post.topics.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  {post.topics.map((topic) => (
+                    <Link
+                      key={topic}
+                      href={`/blog?topic=${encodeURIComponent(topic)}`}
+                      className="inline-flex items-center rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground"
+                    >
+                      #{topic}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
               {post.cover_image_url && (
                 <div className="mt-6 aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-xl border border-border/70 bg-muted lg:aspect-[21/9]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
